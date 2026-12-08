@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
 import { getCalendars } from 'expo-localization';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
@@ -134,10 +136,14 @@ function ReminderCard({
 }
 
 export default function RemindersScreen() {
+  // Opened with offer=1 after leaving an unfinished thought, as a step the user can skip.
+  const { offer } = useLocalSearchParams<{ offer?: string }>();
   const { t } = useTranslation();
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const inset = useHeaderInset();
   const [reminders, setReminders] = useState<Reminder[]>(() => listReminders());
+  const [added, setAdded] = useState(false);
   const [denied, setDenied] = useState(false);
 
   const add = async () => {
@@ -146,6 +152,7 @@ export default function RemindersScreen() {
     if (!granted) return;
     const reminder = await addReminder(DEFAULT_TIME, ALL_DAYS);
     setReminders((list) => [...list, reminder]);
+    setAdded(true);
   };
 
   const change = async (reminder: Reminder) => {
@@ -173,6 +180,15 @@ export default function RemindersScreen() {
         {denied && <Text style={[styles.empty, { color: colors.danger }]}>{t('reminders.permissionDenied')}</Text>}
         <Button title={t('reminders.add')} variant="secondary" onPress={add} />
       </ScrollView>
+      {offer === '1' && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+          <Button
+            title={added ? t('common.done') : t('reminders.skip')}
+            variant={added ? 'primary' : 'ghost'}
+            onPress={() => router.back()}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -180,6 +196,7 @@ export default function RemindersScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.md },
+  footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   empty: { fontSize: 16, lineHeight: 22 },
   card: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

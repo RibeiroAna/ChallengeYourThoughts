@@ -55,6 +55,14 @@ const MIGRATIONS: string[] = [
   CREATE INDEX effects_thought ON effects(thoughtId);
   UPDATE thoughts SET currentStep = CASE currentStep WHEN 3 THEN 4 WHEN 4 THEN 5 WHEN 5 THEN 7 WHEN 6 THEN 8 ELSE currentStep END;
   `,
+  // v3: one-off reminders to come back to an unfinished thought. No longer used; kept so existing databases stay in step.
+  `
+  CREATE TABLE thought_reminders (
+    thoughtId INTEGER PRIMARY KEY REFERENCES thoughts(id) ON DELETE CASCADE,
+    remindAt TEXT NOT NULL,
+    notificationId TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Opens the local database and applies pending migrations. Synchronous so settings are ready before first render. */
@@ -80,7 +88,7 @@ export function deleteAllData() {
   const database = getDb();
   database.withTransactionSync(() => {
     database.execSync(
-      'DELETE FROM thought_patterns; DELETE FROM effects; DELETE FROM evidence; DELETE FROM thoughts; DELETE FROM reminders; DELETE FROM settings;',
+      'DELETE FROM thought_reminders; DELETE FROM thought_patterns; DELETE FROM effects; DELETE FROM evidence; DELETE FROM thoughts; DELETE FROM reminders; DELETE FROM settings;',
     );
   });
   database.execSync('VACUUM; PRAGMA wal_checkpoint(TRUNCATE);');

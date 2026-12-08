@@ -23,7 +23,8 @@
     "emptyBody": "When a thought bothers you, write it down here. We can look at it together, slowly.",
     "untitled": "(empty thought)",
     "belief": "{{value}}%",
-    "beliefChange": "{{before}}% → {{after}}%"
+    "beliefChange": "{{before}}% → {{after}}%",
+    "original": "Original thought"
   },
   "flow": {
     "newTitle": "New thought",
@@ -204,7 +205,8 @@
     "noDays": "Choose at least one day.",
     "notificationTitle": "A moment for yourself?",
     "notificationBody": "If a thought is on your mind, you can write it down now. No pressure.",
-    "channelName": "Reminders"
+    "channelName": "Reminders",
+    "skip": "Skip it for now"
   },
   "weekdays": {
     "1": "Sun",

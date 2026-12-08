@@ -11,4 +11,5 @@ A React Native app (iOS + Android) that helps CBT patients record and challenge 
 - **No network use with user data.** No login, backend, cloud sync, remote analytics, or cloud speech recognition. Everything is stored locally. Check new dependencies for this.
 - **All user-facing strings are translated** (en, de, pt-BR). Never hard-code UI text.
 - Mascot media: use `assets/mascot/` only, never `design/` (source originals). Sloth videos have an opaque `#FDFDFD` background — see SPEC.md §3 Mascot.
+- **Never delete or reset the user's database.** Schema changes go in a new migration in `src/db/database.ts` that keeps existing data. Never drop tables, recreate the database, or wipe data, except through the user's own "Delete all data" action.
 - Speech-to-text must run on-device only. Disable it rather than fall back to the cloud. Typing must always work without it.

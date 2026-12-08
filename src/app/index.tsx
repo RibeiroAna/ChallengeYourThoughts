@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, Stack, router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,14 +7,14 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
 import { Mascot } from '../components/Mascot';
-import { StatusBadge } from '../components/StatusBadge';
+import { ThoughtCard } from '../components/ThoughtCard';
 import { useHeaderInset } from '../components/useHeaderInset';
 import { isOnboardingDone } from '../db/settings';
-import { listThoughts, type Thought } from '../db/thoughts';
-import { radius, spacing, useColors } from '../theme';
+import { deleteThought, listThoughts, type Thought } from '../db/thoughts';
+import { spacing, useColors } from '../theme';
 
 export default function HomeScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const inset = useHeaderInset();
@@ -28,13 +28,18 @@ export default function HomeScreen() {
 
   if (!isOnboardingDone()) return <Redirect href="/onboarding" />;
 
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
-
-  const belief = (thought: Thought) =>
-    thought.finalBelief != null
-      ? t('home.beliefChange', { before: thought.initialBelief, after: thought.finalBelief })
-      : t('home.belief', { value: thought.initialBelief });
+  const confirmDelete = (thought: Thought) =>
+    Alert.alert(t('detail.deleteTitle'), t('detail.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => {
+          deleteThought(thought.id);
+          setThoughts(listThoughts());
+        },
+      },
+    ]);
 
   return (
     <View
@@ -67,23 +72,11 @@ export default function HomeScreen() {
           </View>
         }
         renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/thought/[id]', params: { id: String(item.id) } })}
-            style={({ pressed }) => [
-              styles.card,
-              { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.8 : 1 },
-            ]}
-          >
-            <Text style={[styles.cardText, { color: colors.text }]} numberOfLines={3}>
-              {item.text.trim() || t('home.untitled')}
-            </Text>
-            <View style={styles.cardMeta}>
-              <StatusBadge status={item.status} />
-              <Text style={[styles.meta, { color: colors.textMuted }]}>{belief(item)}</Text>
-              <Text style={[styles.meta, styles.date, { color: colors.textMuted }]}>{formatDate(item.createdAt)}</Text>
-            </View>
-          </Pressable>
+          <ThoughtCard
+            thought={item}
+            onOpen={() => router.push({ pathname: '/thought/[id]', params: { id: String(item.id) } })}
+            onDelete={() => confirmDelete(item)}
+          />
         )}
       />
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
@@ -100,10 +93,5 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
   emptyTitle: { fontSize: 20, fontWeight: '600', textAlign: 'center' },
   emptyBody: { fontSize: 16, lineHeight: 22, textAlign: 'center' },
-  card: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  cardText: { fontSize: 16, lineHeight: 22 },
-  cardMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
-  meta: { fontSize: 14, fontVariant: ['tabular-nums'] },
-  date: { marginLeft: 'auto' },
   footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
 });

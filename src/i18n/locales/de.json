@@ -23,7 +23,8 @@
     "emptyBody": "Wenn dich ein Gedanke beschäftigt, schreib ihn hier auf. Wir schauen ihn uns gemeinsam an, ganz in Ruhe.",
     "untitled": "(leerer Gedanke)",
     "belief": "{{value}} %",
-    "beliefChange": "{{before}} % → {{after}} %"
+    "beliefChange": "{{before}} % → {{after}} %",
+    "original": "Ursprünglicher Gedanke"
   },
   "flow": {
     "newTitle": "Neuer Gedanke",
@@ -204,7 +205,8 @@
     "noDays": "Wähle mindestens einen Tag.",
     "notificationTitle": "Ein Moment für dich?",
     "notificationBody": "Wenn dich ein Gedanke beschäftigt, kannst du ihn jetzt aufschreiben. Ganz ohne Druck.",
-    "channelName": "Erinnerungen"
+    "channelName": "Erinnerungen",
+    "skip": "Erst mal überspringen"
   },
   "weekdays": {
     "1": "So",

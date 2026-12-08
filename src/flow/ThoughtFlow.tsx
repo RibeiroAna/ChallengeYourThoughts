@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, usePreventRemove } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -28,6 +28,9 @@ function clampStep(step: number | undefined): StepNumber {
   if (!step || step < 1) return 1;
   return Math.min(Math.round(step), TOTAL_STEPS) as StepNumber;
 }
+
+// Thoughts that were already offered reminders when leaving mid-flow, so that isn't asked again until the app restarts.
+const offered = new Set<number>();
 
 interface Props {
   /** null for a brand-new thought */
@@ -66,6 +69,32 @@ export function ThoughtFlow({ thoughtId, initialStep }: Props) {
     }, [step, goTo]),
   );
 
+  // Leaving a thought that isn't challenged yet offers to set a reminder, on the next page.
+  const [leaving, setLeaving] = useState(false);
+  const [offerReminder, setOfferReminder] = useState(false);
+  // "Save it for later" always offers reminders; just leaving does so once per thought.
+  const savedForLater = useRef(false);
+  const unfinished =
+    !!draft &&
+    step !== 'complete' &&
+    draft.status !== 'challenged' &&
+    (draft.id !== 0 || draft.text.trim().length > 0);
+  usePreventRemove(unfinished && !leaving, ({ repeat }) => {
+    const saved = flush();
+    setLeaving(true);
+    if (saved && saved.id !== 0 && (savedForLater.current || !offered.has(saved.id))) {
+      offered.add(saved.id);
+      setOfferReminder(true);
+    } else {
+      repeat();
+    }
+  });
+
+  // Runs once prevention is off, so replacing this screen isn't blocked again.
+  useEffect(() => {
+    if (offerReminder) router.replace({ pathname: '/reminders', params: { offer: '1' } });
+  }, [offerReminder]);
+
   if (!draft) {
     return (
       <View
@@ -84,6 +113,7 @@ export function ThoughtFlow({ thoughtId, initialStep }: Props) {
 
   const saveOnly = () => {
     update((d) => ({ status: d.status === 'challenged' ? 'challenged' : 'saved', currentStep: 2 }));
+    savedForLater.current = true;
     leave();
   };
 

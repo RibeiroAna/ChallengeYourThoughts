@@ -23,7 +23,8 @@
     "emptyBody": "Quando um pensamento incomodar você, escreva aqui. Podemos olhar para ele juntos, com calma.",
     "untitled": "(pensamento vazio)",
     "belief": "{{value}}%",
-    "beliefChange": "{{before}}% → {{after}}%"
+    "beliefChange": "{{before}}% → {{after}}%",
+    "original": "Pensamento original"
   },
   "flow": {
     "newTitle": "Novo pensamento",
@@ -204,7 +205,8 @@
     "noDays": "Escolha pelo menos um dia.",
     "notificationTitle": "Um momento para você?",
     "notificationBody": "Se algum pensamento estiver na sua cabeça, você pode anotá-lo agora. Sem pressão.",
-    "channelName": "Lembretes"
+    "channelName": "Lembretes",
+    "skip": "Pular por enquanto"
   },
   "weekdays": {
     "1": "Dom",

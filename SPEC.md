@@ -87,6 +87,8 @@ Every thought goes through Steps 1–2. After Step 2, the user chooses **Save it
 
 ### Thought history
 - List of all thoughts, newest first, showing status and belief before → after.
+- A challenged thought's card shows its alternative thought. Touching and holding the card shows the original thought until the finger is lifted.
+- Swiping a card from right to left reveals a Delete button (with confirmation). Screen readers get the same as a "Delete" accessibility action.
 - Open a thought to view it, edit it, start/continue its challenge, or delete it.
 - Download a thought as a Markdown (`.md`) file through the system share sheet (local file only; nothing is uploaded by the app).
 
@@ -96,6 +98,7 @@ Every thought goes through Steps 1–2. After Step 2, the user chooses **Save it
 - Tapping a notification opens the app directly on "new thought".
 - Notification text is localised in the user's language and phrased gently.
 - Ask for notification permission only when the user first sets a reminder.
+- **Reminder offer:** when the user leaves a thought that isn't challenged yet ("Save it for later", or leaving the flow mid-challenge), the next page is the Reminders page, the same as in Settings, with a **Skip it for now** button at the bottom (it says **Done** once a reminder was added). "Save it for later" always shows it; leaving mid-challenge shows it once per thought until the app restarts.
 
 ### Example thought
 - On first launch (and again after "delete all data"), a finished example challenge is added as the oldest thought. Its text starts with "EXAMPLE" (translated: "BEISPIEL", "EXEMPLO") so it can't be mistaken for the user's own.
